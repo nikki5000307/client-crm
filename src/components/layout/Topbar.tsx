@@ -14,6 +14,7 @@ import {
   UserRound,
   Settings,
   LogOut,
+  User,
 } from "lucide-react";
 
 import CreateAccountModalProps from "../widgets/CreateAccountModalprops";
@@ -206,16 +207,14 @@ export default function Topbar() {
                 onClick={() => setOpenProfileMenu(!openProfileMenu)}
                 className="flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                <img
-                  src="https://i.pravatar.cc/40"
-                  alt="User Avatar"
-                  className="h-8 w-8 rounded-lg border border-gray-200"
-                />
+                <div className=" h-10 w-10 p-1 flex items-center rounded-full bg-blue-700 ">
+                  <User className="h-6 w-8  text-white" />
+                </div>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-medium text-gray-900">
                     Nikki Kumari
                   </p>
-                  <p className="text-xs text-gray-500">Admin</p>
+                  <p className="text-xs text-gray-500">test User</p>
                 </div>
                 <ChevronDownIcon className="h-4 w-4 text-gray-500" />
               </button>
@@ -226,11 +225,9 @@ export default function Topbar() {
                   {/* User Info */}
                   <div className="px-4 py-4 border-b border-gray-100">
                     <div className="flex items-center gap-3">
-                      <img
-                        src="https://i.pravatar.cc/40"
-                        alt="User Avatar"
-                        className="h-10 w-10 rounded-lg border border-gray-200"
-                      />
+                      <div className=" h-10 w-10 p-1 flex items-center rounded-full bg-blue-700 ">
+                        <User className="h-6 w-8  text-white" />
+                      </div>
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-gray-900">
                           Nikki Kumari
@@ -239,7 +236,7 @@ export default function Topbar() {
                           testuser@gmail.com
                         </p>
                         <p className="text-xs text-blue-600 font-medium">
-                          Administrator
+                          test User
                         </p>
                       </div>
                     </div>
@@ -248,7 +245,10 @@ export default function Topbar() {
                   {/* Menu Items */}
                   <div className="py-2">
                     <button
-                      onClick={() => setOpenProfileMenu(false)}
+                      onClick={() => {
+                        navigate("/profile"); // Navigate to profile page
+                        setOpenProfileMenu(false); // Close the dropdown
+                      }}
                       className="flex w-full items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
                     >
                       <UserRound className="h-4 w-4 text-gray-500" />

@@ -20,7 +20,7 @@ interface Copier {
 
 // ------------------ MAIN COMPONENT ------------------
 export default function MasterPage() {
-  const [masters, setMasters] = useState<MasterAccount[]>([
+  const [masters, _setMasters] = useState<MasterAccount[]>([
     {
       nickname: "abc",
       accountNumber: "250703247",

@@ -151,11 +151,11 @@ Amount: $${amount}`);
         </motion.div>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-3 ">
           {/* Account Balances */}
           <div className="col-span-2 relative">
             <div className="absolute inset-0 bg-white rounded-3xl blur-2xl"></div>
-            <div className="relative bg-white border border-gray-200 rounded-3xl p-8 shadow-lg">
+            <div className="relative bg-white border border-gray-200 rounded-3xl p-8 h-155 w-200 shadow-lg">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-gradient-to-r from-emerald-400 to-teal-400 rounded-xl">
                   <Banknote className="w-6 h-6 text-white" />
@@ -211,7 +211,7 @@ Amount: $${amount}`);
           {/* Transfer Form */}
           <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-purple-100 to-pink-100 rounded-3xl blur-2xl"></div>
-            <div className="relative bg-white border border-gray-200 rounded-3xl p-8 shadow-lg">
+            <div className="relative bg-white border border-gray-200 rounded-3xl p-8 w-110 shadow-lg">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-gradient-to-r from-purple-400 to-pink-400 rounded-xl">
                   <Zap className="w-6 h-6 text-white" />

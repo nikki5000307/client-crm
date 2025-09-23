@@ -12,6 +12,7 @@ import {
   ChartCandlestickIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import QuarterlySpectrumChart from "../../components/widgets/QuarterlySpectrumChart";
 
 interface Trade {
   account: string;
@@ -210,9 +211,7 @@ export default function TradingContest() {
           transition={{ duration: 0.6 }}
           className="text-center bg-gradient-to-r from-blue-600 via-sky-300 to-blue-600 py-7 px-6 rounded-2xl shadow-lg"
         >
-          {/* Title & Description */}
           <div className="mb-3">
-            {/* Icon */}
             <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full">
               <ChartCandlestickIcon className="w-10 h-10 text-white" />
             </div>
@@ -225,7 +224,7 @@ export default function TradingContest() {
           </div>
         </motion.div>
 
-        {/* Stats Cards - 2x2 Grid */}
+        {/* Stats Cards */}
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-4"
           initial={{ opacity: 0, x: -30 }}
@@ -259,8 +258,13 @@ export default function TradingContest() {
           })}
         </motion.div>
 
+        {/* Quarterly Spectrum Chart */}
+        <div className="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+          <QuarterlySpectrumChart />
+        </div>
+
         {/* Main Table Section */}
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
           {/* Controls Bar */}
           <div className="p-6 bg-gray-50 border-b border-gray-200">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -389,8 +393,8 @@ export default function TradingContest() {
           </div>
 
           {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
+          <div className="p-8 overflow-x-auto">
+            <table className="min-w-80 ">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
                 <tr>
                   {[
@@ -407,7 +411,7 @@ export default function TradingContest() {
                   ].map((head) => (
                     <th
                       key={head}
-                      className="px-6 py-4 text-left text-sm font-bold text-gray-700 uppercase tracking-wider"
+                      className="px-7 py-5 text-left text-sm font-bold text-gray-700 uppercase tracking-wider"
                     >
                       {head}
                     </th>
@@ -417,7 +421,7 @@ export default function TradingContest() {
               <tbody className="divide-y divide-gray-200">
                 {displayedTrades.map((trade, idx) => (
                   <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                    <td className="px-6 py-5 whitespace-nowrap font-medium text-gray-900">
                       {trade.account}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap font-bold text-blue-600">

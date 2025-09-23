@@ -2,14 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  Search,
-  Filter,
-  Download,
-  Plus,
-  Calendar,
-  TrendingUp,
-} from "lucide-react";
+import { Search, Filter, Download, Calendar, TrendingUp } from "lucide-react";
 
 const transactions = [
   {
@@ -88,7 +81,7 @@ export default function TransactionHistoryPage() {
           transition={{ duration: 0.6 }}
           className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-sky-300 to-blue-600 rounded-3xl shadow-xl"
         >
-          <div className="relative text-center py-16 px-8">
+          <div className="relative text-center py-8 px-8">
             <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full">
               <TrendingUp className="h-10 w-10 text-white" />
             </div>
@@ -136,12 +129,9 @@ export default function TransactionHistoryPage() {
                 >
                   <button
                     onClick={() => setFilterOpen((prev) => !prev)}
-                    className="group flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 backdrop-blur border border-white/30 rounded-2xl hover:bg-white/90 hover:shadow-lg transition-all duration-300"
+                    className="group flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-400 to-blue-600 backdrop-blur border border-white/30 rounded-2xl hover:bg-blue-700 hover:shadow-xl transition-colors  duration-300"
                   >
-                    <Filter
-                      size={18}
-                      className="text-white group-hover:text-blue-800 transition-colors"
-                    />
+                    <Filter size={18} className="text-white " />
                     <span className="font-medium text-white">
                       {filterType === "All" ? "Filter" : filterType}
                     </span>
@@ -178,23 +168,18 @@ export default function TransactionHistoryPage() {
                     />
                     <span className="font-medium">Export</span>
                   </button>
-
-                  <button className="group flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-2xl hover:shadow-lg hover:scale-105 transition-all duration-300">
-                    <Plus
-                      size={18}
-                      className="group-hover:rotate-90 transition-transform"
-                    />
-                    <span className="font-medium">New Transaction</span>
-                  </button>
                 </div>
               </div>
             </div>
 
             {/* Enhanced Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full">
+            <div className="px-5 py-6 overflow-x-auto">
+              <table className=" w-full">
                 <thead>
-                  <tr className="bg-gradient-to-r from-blue-100/50 to-purple-100/50">
+                  <tr className=" bg-gradient-to-r from-blue-100/50 to-purple-100/50">
+                    <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
+                      Account
+                    </th>
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
                       <div className="flex items-center gap-2">
                         <Calendar size={16} />
@@ -210,9 +195,7 @@ export default function TransactionHistoryPage() {
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
                       Amount
                     </th>
-                    <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
-                      Account
-                    </th>
+
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
                       Status
                     </th>
@@ -227,6 +210,11 @@ export default function TransactionHistoryPage() {
                       transition={{ duration: 0.4, delay: index * 0.1 }}
                       className="group hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-purple-50/50 transition-all duration-300"
                     >
+                      <td className="px-8 py-6">
+                        <code className="px-3 py-1 bg-gray-100 rounded-lg text-gray-700 font-mono text-sm">
+                          {tx.account}
+                        </code>
+                      </td>
                       <td className="px-8 py-6 text-gray-900 font-medium">
                         {tx.date}
                       </td>
@@ -249,11 +237,7 @@ export default function TransactionHistoryPage() {
                             : `+$${tx.amount.toFixed(2)}`}
                         </span>
                       </td>
-                      <td className="px-8 py-6">
-                        <code className="px-3 py-1 bg-gray-100 rounded-lg text-gray-700 font-mono text-sm">
-                          {tx.account}
-                        </code>
-                      </td>
+
                       <td className="px-8 py-6">
                         <span
                           className={`inline-flex px-4 py-2 rounded-full text-sm font-bold border-2 ${

@@ -3,19 +3,21 @@ import { X, TrendingUp, Shield, Star, Zap, Crown } from "lucide-react";
 
 type AccountType = "Basic" | "Gold" | "Elite" | "ECN" | "Platinum";
 
-interface CreateAccountModalProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-const accountTypes: {
+type AccountOption = {
   name: AccountType;
   color: string;
   textColor: string;
   bgGradient: string;
   icon: React.ReactNode;
   description: string;
-}[] = [
+};
+
+interface CreateAccountModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+const accountTypes: AccountOption[] = [
   {
     name: "Basic",
     color: "bg-gradient-to-br from-blue-400 to-blue-600",
@@ -85,7 +87,7 @@ export default function CreateAccountModal({
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="w-full max-w-3xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all border-0 relative">
+        <div className="w-full max-w-3xl transform overflow-hidden rounded-3xl bg-white shadow-2xl transition-all relative">
           {/* Colorful Header */}
           <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-6 text-white relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 animate-pulse"></div>
@@ -127,7 +129,7 @@ export default function CreateAccountModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {accountTypes.map((type) => (
+                  {accountTypes.map((type: AccountOption) => (
                     <div
                       key={type.name}
                       onClick={() => setSelectedType(type.name)}
@@ -219,7 +221,7 @@ export default function CreateAccountModal({
 
                 <div className="grid grid-cols-1 gap-8">
                   <div className="space-y-3">
-                    <label className="block text-sm font-semibold text-gray-800 flex items-center gap-2">
+                    <label className=" text-sm font-semibold text-gray-800 flex items-center gap-2">
                       <span className="text-lg">⚡</span>
                       Leverage Ratio
                     </label>
@@ -231,7 +233,7 @@ export default function CreateAccountModal({
                   </div>
 
                   <div className="space-y-3">
-                    <label className="block text-sm font-semibold text-gray-800 flex items-center gap-2">
+                    <label className=" text-sm font-semibold text-gray-800 flex items-center gap-2">
                       <span className="text-lg">💻</span>
                       Trading Platform
                     </label>

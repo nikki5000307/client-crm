@@ -10,8 +10,8 @@ export default function DepositPage() {
   const [openModal, setOpenModal] = useState(false);
 
   return (
-    <div className="min-h-screen bg-white p-6">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-white p-4">
+      <div className="max-w-7xl mx-auto space-y-8">
         {/* Hero Section */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -19,7 +19,7 @@ export default function DepositPage() {
           transition={{ duration: 0.6 }}
           className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-sky-300 to-blue-600 rounded-3xl shadow-2xl"
         >
-          <div className="relative text-center py-16 px-8">
+          <div className="relative text-center py-8 px-10">
             <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full">
               <LucideBadgeDollarSign className="w-10 h-10 text-white" />
             </div>

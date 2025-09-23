@@ -1,6 +1,6 @@
 "use client";
 
-import { Apple, Smartphone, Monitor, Globe, Play } from "lucide-react";
+import { Apple, Monitor, Globe, Play } from "lucide-react";
 
 export default function TradingPlatform() {
   return (

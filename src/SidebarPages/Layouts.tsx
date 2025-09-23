@@ -25,6 +25,9 @@ import PartnerDashboard from "./PartnerZonePages/PartnerDashboard";
 import IBCommissionPage from "./PartnerZonePages/IbCommissionPage";
 import WithdrawalPage from "./FinancialOperations/WithdrawalPage";
 
+// Profile Page
+import ProfilePage from "../components/widgets/ProfilePage";
+
 export default function Layout() {
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900">
@@ -43,6 +46,8 @@ export default function Layout() {
             {/* Financial Operations */}
             <Route path="/transfer" element={<TransferPage />} />
             <Route path="/transfer-history" element={<TransactionsPage />} />
+            <Route path="/deposit" element={<DepositPage />} />
+            <Route path="/withdrawal" element={<WithdrawalPage />} />
 
             {/* My Account */}
             <Route path="/account-list" element={<AccountList />} />
@@ -50,34 +55,27 @@ export default function Layout() {
 
             {/* Partner */}
             <Route path="/partner/create" element={<CreatePartnerAccount />} />
-            {/* Refer a Friend */}
-            <Route path="/refer" element={<Refer />} />
-            {/* trading contest */}
-            <Route path="/trading-contest" element={<TradingContest />} />
-
-            {/* Trading Platforms */}
-            <Route path="/platforms" element={<TradingPlatform />} />
-
-            {/* Copy Trading- terms & conditions */}
-            <Route path="/copy/terms" element={<TermsAndConditions />} />
-
-            {/* Copy Trading - Request */}
-            <Route path="/copy/request" element={<CopyRequest />} />
-
-            {/* Copy Trading - Master Page */}
-            <Route path="/copy/master" element={<MasterPage />} />
-
             <Route path="/partner/withdrawal" element={<IBWithdrawalPage />} />
-
-            <Route path="/support" element={<MyEnquiryPage />} />
-
-            <Route path="/deposit" element={<DepositPage />} />
-
             <Route path="/partner/dashboard" element={<PartnerDashboard />} />
-
             <Route path="/partner/commission" element={<IBCommissionPage />} />
 
-            <Route path="/withdrawal" element={<WithdrawalPage />} />
+            {/* Refer a Friend */}
+            <Route path="/refer" element={<Refer />} />
+
+            {/* Trading */}
+            <Route path="/trading-contest" element={<TradingContest />} />
+            <Route path="/platforms" element={<TradingPlatform />} />
+
+            {/* Copy Trading */}
+            <Route path="/copy/terms" element={<TermsAndConditions />} />
+            <Route path="/copy/request" element={<CopyRequest />} />
+            <Route path="/copy/master" element={<MasterPage />} />
+
+            {/* Customer Support */}
+            <Route path="/support" element={<MyEnquiryPage />} />
+
+            {/* Profile Page */}
+            <Route path="/profile" element={<ProfilePage />} />
 
             {/* Default → Dashboard */}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />

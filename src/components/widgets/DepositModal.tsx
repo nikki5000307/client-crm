@@ -8,14 +8,8 @@ import {
   Plus,
   CreditCard,
   Building2,
+  CheckCircle,
 } from "lucide-react";
-
-type DepositForm = {
-  account: string;
-  amount: string;
-  transactionId: string;
-  proof?: FileList;
-};
 
 const bankAccounts = [
   {
@@ -198,10 +192,10 @@ export default function DepositModal({
             </div>
           )}
 
-          {/* Step 2a: Select Bank */}
+          {/* Step 2a: Select Bank - NEW CLEAN CARD STYLE */}
           {step === "bankSelect" && (
             <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {bankAccounts.map((bank) => (
                   <div
                     key={bank.accountNumber}
@@ -211,61 +205,70 @@ export default function DepositModal({
                     }}
                     className="cursor-pointer transform hover:scale-105 transition-all duration-300 group"
                   >
-                    {/* ATM Card Style */}
-                    <div className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-300 min-h-[280px]">
-                      {/* Card Shine Effect */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+                    {/* Clean Modern Card Style */}
+                    <div className="bg-white border-2 border-gray-200 hover:border-indigo-500 rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+                      {/* Header with Bank Icon and Status */}
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <Building2 className="w-6 h-6 text-indigo-600" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-bold text-gray-900">
+                              {bank.bankName}
+                            </h3>
+                            <p className="text-sm text-gray-500">
+                              Bank Account
+                            </p>
+                          </div>
+                        </div>
+                        {bank.active && (
+                          <CheckCircle className="w-6 h-6 text-green-500" />
+                        )}
+                      </div>
+
+                      {/* Account Details */}
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">
+                            Account Holder
+                          </p>
+                          <p className="text-sm font-medium text-gray-900">
+                            {bank.accountHolderName}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">
+                            Account Number
+                          </p>
+                          <p className="text-sm font-mono text-gray-900">
+                            ****{bank.accountNumber.slice(-4)}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">
+                            IFSC Code
+                          </p>
+                          <p className="text-sm font-mono text-gray-900">
+                            {bank.ifsc_swift}
+                          </p>
+                        </div>
+                      </div>
 
                       {/* Status Badge */}
-                      <div className="absolute top-6 right-6">
+                      <div className="mt-4 pt-4 border-t border-gray-100">
                         <span
-                          className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
                             bank.active
-                              ? "bg-green-500 text-white"
-                              : "bg-red-500 text-white"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-red-100 text-red-800"
                           }`}
                         >
                           {bank.active ? "Active" : "Inactive"}
                         </span>
                       </div>
-
-                      {/* Bank Name */}
-                      <div className="mb-8">
-                        <h3 className="text-2xl font-bold text-white/95">
-                          {bank.bankName.toUpperCase()}
-                        </h3>
-                      </div>
-
-                      {/* Card Number */}
-                      <div className="mb-6">
-                        <div className="text-sm text-white/70 mb-2">
-                          ACCOUNT NUMBER
-                        </div>
-                        <div className="text-2xl font-mono font-bold tracking-widest text-white">
-                          {bank.accountNumber.replace(/(\d{4})(?=\d)/g, "$1 ")}
-                        </div>
-                      </div>
-
-                      {/* Account Holder and IFSC */}
-                      <div className="flex justify-between items-end">
-                        <div>
-                          <div className="text-sm text-white/70 mb-1">
-                            ACCOUNT HOLDER
-                          </div>
-                          <div className="text-lg font-semibold text-white/95 uppercase">
-                            {bank.accountHolderName}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm text-white/70 mb-1">IFSC</div>
-                          <div className="text-lg font-mono font-semibold text-white/95">
-                            {bank.ifsc_swift}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Decorative Elements */}
-                      <div className="absolute bottom-6 left-6 w-16 h-12 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded opacity-80"></div>
                     </div>
                   </div>
                 ))}
@@ -424,11 +427,9 @@ function BankDetailsSection({ selectedBank, onSubmit }: any) {
 
         {/* QR Code Section */}
         <div className="mt-8 text-center">
-          <img
-            src={selectedBank.qrCode}
-            alt="Payment QR Code"
-            className="w-48 h-48 mx-auto rounded-2xl shadow-lg border-4 border-white"
-          />
+          <div className="w-48 h-48 mx-auto bg-gray-100 rounded-2xl shadow-lg border-4 border-white flex items-center justify-center">
+            <span className="text-gray-500">QR Code</span>
+          </div>
           <div className="mt-6 space-y-3">
             <a
               href={selectedBank.qrCode}

@@ -3,13 +3,13 @@ import KpiCard from "../components/widgets/KpiCard";
 import TransactionsTable from "../components/widgets/TransactionsTable";
 import AccountsTable from "../components/widgets/AccountsTable";
 import Welcome from "../components/widgets/Welcome";
-import LineProgressBars from "../components/widgets/LineProgressBars";
+
 import QuarterlySpectrumChart from "../components/widgets/QuarterlySpectrumChart";
 import GlobalProgress from "../components/widgets/GlobalProgress";
-/*import LineChartThree from "../components/widgets/LineChartThree";*/
 
-import CandleChart from "../components/widgets/CandleChart";
 import TodayPerformanceCards from "../components/widgets/TodayPerformanceCards";
+import ChartLineInteractive from "../components/widgets/ChartLineInteractive";
+import ForexCryptoChart from "../components/widgets/ForexCryptoChart";
 
 type Transaction = {
   id: string;
@@ -159,32 +159,22 @@ export default function Dashboard() {
             <KpiCard label="Total Withdrawals" value="86" delta="↓ 1.2%" />
             <KpiCard label="MT5 Accounts" value="27" />
           </div>
-          {/*candlechart */}
-          <div className="xl:col-span-2 rounded-2xl bg-white p-2">
-            <CandleChart />
-          </div>
 
-          {/* Left - LineChartThree */}
-          {/*<div className="xl:col-span-2 transform transition-all duration-300 hover:scale-105 hover:shadow-lg rounded-2xl bg-white p-2">
-            <LineChartThree />
-          </div>*/}
+          {/* Left - ChartLineInteractive*/}
         </div>
-
-        {/* Today's Performance Cards */}
-        <TodayPerformanceCards />
 
         {/* Mid Section: Pie, GlobalProgress, Candlestick */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="shadow-2xl rounded-2xl bg-white ">
+          <div className="shadow-2xl rounded-2xl bg-white lg:col-span-1">
             <GlobalProgress />
           </div>
-          <div className="hover:shadow-2xl rounded-2xl bg-white p-2">
-            <QuarterlySpectrumChart />
-          </div>
-
-          <div className="xl:col-span-1 shadow-xl rounded-2xl bg-white p-2">
-            {/* Candlestick Chart */}
-            <LineProgressBars />
+          <div className="lg:col-span-2 gap-4">
+            <div className="w-full grid gap-4">
+              <TodayPerformanceCards />
+            </div>
+            <div className="w-full grid gap-4">
+              <ForexCryptoChart />
+            </div>
           </div>
         </div>
 

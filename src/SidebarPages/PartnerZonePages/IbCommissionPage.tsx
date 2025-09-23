@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 export default function IBCommissionPage() {
-  const [ibData, setIbData] = useState<any[]>([]); // Empty data for now
+  const [ibData] = useState<any[]>([]); // Empty data for now
 
   return (
     <>

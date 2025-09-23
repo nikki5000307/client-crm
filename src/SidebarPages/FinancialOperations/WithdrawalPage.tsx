@@ -258,7 +258,7 @@ export default function WithdrawalPage() {
           transition={{ duration: 0.6 }}
           className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-sky-300 to-blue-600 rounded-3xl shadow-2xl"
         >
-          <div className="relative text-center py-16 px-8 ">
+          <div className="relative text-center py-8 px-8 ">
             <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-blue-600 to-blue-400 rounded-full">
               <TrendingDown className="w-10 h-10 text-white" />
             </div>

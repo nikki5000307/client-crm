@@ -14,7 +14,11 @@ import {
   Settings,
   Info,
   Handshake,
-  User,
+  AlignHorizontalDistributeCenter,
+  BanknoteArrowUp,
+  BanknoteArrowDown,
+  SendHorizonal,
+  GalleryHorizontalEnd,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -29,16 +33,21 @@ const menuItems = [
   { name: "Account List", icon: Users, dropdown: [], path: "/account-list" },
   {
     name: "Trading Contest",
-    icon: User,
+    icon: AlignHorizontalDistributeCenter,
     dropdown: [],
     path: "/trading-contest",
   },
-  { name: "Deposit", icon: User, dropdown: [], path: "/deposit" },
-  { name: "Withdrawal", icon: User, dropdown: [], path: "/withdrawal" },
-  { name: "Transfer", icon: User, dropdown: [], path: "/transfer" },
+  { name: "Deposit", icon: BanknoteArrowUp, dropdown: [], path: "/deposit" },
+  {
+    name: "Withdrawal",
+    icon: BanknoteArrowDown,
+    dropdown: [],
+    path: "/withdrawal",
+  },
+  { name: "Transfer", icon: SendHorizonal, dropdown: [], path: "/transfer" },
   {
     name: "Transaction History",
-    icon: User,
+    icon: GalleryHorizontalEnd,
     dropdown: [],
     path: "/transfer-history",
   },
