@@ -1,43 +1,16 @@
-import KpiCard from "../components/widgets/KpiCard";
+"use client";
 
+import KpiCardsSection from "../components/widgets/KpiCardsSection";
 import TransactionsTable from "../components/widgets/TransactionsTable";
 import AccountsTable from "../components/widgets/AccountsTable";
 import Welcome from "../components/widgets/Welcome";
-
-import QuarterlySpectrumChart from "../components/widgets/QuarterlySpectrumChart";
 import GlobalProgress from "../components/widgets/GlobalProgress";
-
 import TodayPerformanceCards from "../components/widgets/TodayPerformanceCards";
-import ChartLineInteractive from "../components/widgets/ChartLineInteractive";
 import ForexCryptoChart from "../components/widgets/ForexCryptoChart";
+import AccountActivityChart from "../components/widgets/AccountActivityChart";
 
-type Transaction = {
-  id: string;
-  type: "deposit" | "withdrawal" | string;
-  amount: number;
-  status: "Approved" | "Pending" | "Failed" | string;
-  date: string;
-  processedDate?: string;
-  account: string;
-  paymentMethod: string;
-};
-
-type Account = {
-  id: string;
-  mt5Account: string;
-  name: string;
-  balance: string;
-  equity: string;
-  leverage: string;
-  accountType: string;
-  status: boolean;
-  kycStatus: string;
-  createdAt: string;
-  totalValue: string;
-  email: string;
-};
-
-const providedTransactions: Transaction[] = [
+// Transactions data
+const providedTransactions = [
   {
     id: "68b6c2271483fd7f4564bc20",
     type: "deposit",
@@ -80,7 +53,8 @@ const providedTransactions: Transaction[] = [
   },
 ];
 
-const providedAccounts: Account[] = [
+// Accounts data
+const providedAccounts = [
   {
     id: "68b5661b1483fd7f45337ec3",
     mt5Account: "250901271",
@@ -90,9 +64,9 @@ const providedAccounts: Account[] = [
     leverage: "1:100",
     accountType: "BASIC",
     status: true,
-    kycStatus: "Verified",
+
     createdAt: "2025-09-01T09:23:39.485Z",
-    totalValue: "800.00",
+    time: "03:02:20 PM",
     email: "testuser1@example.com",
   },
   {
@@ -104,9 +78,8 @@ const providedAccounts: Account[] = [
     leverage: "1:200",
     accountType: "BASIC",
     status: true,
-    kycStatus: "Verified",
     createdAt: "2025-08-14T09:36:47.771Z",
-    totalValue: "0.00",
+    time: "01:04:20",
     email: "testuser2@example.com",
   },
   {
@@ -116,11 +89,11 @@ const providedAccounts: Account[] = [
     balance: "1195.83",
     equity: "1195.83",
     leverage: "1:300",
-    accountType: "GOLD",
+    accountType: "ECN",
     status: true,
-    kycStatus: "Verified",
+
     createdAt: "2025-07-03T10:48:03.769Z",
-    totalValue: "2391.66",
+    time: "00:10:12 AM",
     email: "testuser3@example.com",
   },
   {
@@ -130,55 +103,48 @@ const providedAccounts: Account[] = [
     balance: "1728.50",
     equity: "1728.50",
     leverage: "1:400",
-    accountType: "GOLD",
+    accountType: "ECN",
     status: true,
-    kycStatus: "Verified",
+
     createdAt: "2025-06-12T07:13:19.447Z",
-    totalValue: "3457.00",
+    timetaken: "00:03:00 AM",
     email: "testuser4@example.com",
   },
 ];
 
 export default function Dashboard() {
   return (
-    <div className="bg-gradient-to-tl p-0 from-indigo-300 via-indigo-200 to-white min-h-screen">
+    <div className="bg-gradient-to-tl from-indigo-300 via-indigo-200 to-white min-h-screen">
       <div className="p-4 md:p-0 space-y-6 bg-white min-h-screen text-black">
         {/* Welcome Section */}
         <Welcome />
 
-        {/* Top Section: Line Chart + KPI Cards */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 ">
-          {/* Right - KPI Cards */}
-          <div className="grid grid-cols-2 gap-4">
-            <KpiCard
-              label="Total Balance"
-              value="$128.4k"
-              delta="↑ 8.1% from last month"
-            />
-            <KpiCard label="Total Deposits" value="1,245" delta="↑ 2.4%" />
-            <KpiCard label="Total Withdrawals" value="86" delta="↓ 1.2%" />
-            <KpiCard label="MT5 Accounts" value="27" />
-          </div>
+        {/* Top Section: KPI Cards + Chart */}
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <KpiCardsSection accounts={providedAccounts} />
 
-          {/* Left - ChartLineInteractive*/}
+          {/* Chart Section */}
+          <div className="lg:col-span-2">
+            <AccountActivityChart />
+          </div>
         </div>
 
-        {/* Mid Section: Pie, GlobalProgress, Candlestick */}
+        {/* Today Performance */}
+        <div className="w-full py-5 mt-5">
+          <TodayPerformanceCards />
+        </div>
+
+        {/* Mid Section: GlobalProgress + Forex/Crypto Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="shadow-2xl rounded-2xl bg-white lg:col-span-1">
+          <div className="lg:col-span-1">
             <GlobalProgress />
           </div>
-          <div className="lg:col-span-2 gap-4">
-            <div className="w-full grid gap-4">
-              <TodayPerformanceCards />
-            </div>
-            <div className="w-full grid gap-4">
-              <ForexCryptoChart />
-            </div>
+          <div className="lg:col-span-2">
+            <ForexCryptoChart />
           </div>
         </div>
 
-        {/* Bottom Section: Transactions + Quarterly Spectrum */}
+        {/* Transactions Table */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-3 shadow-xl rounded-2xl bg-white p-2">
             <TransactionsTable transactions={providedTransactions} />

@@ -1,15 +1,18 @@
+"use client";
+import { UserStar } from "lucide-react";
+
 type Account = {
   id: string;
   mt5Account: string;
-  name: string;
+
   balance: string;
   equity: string;
   leverage: string;
   accountType: string;
   status: boolean;
-  kycStatus: string;
+
   createdAt: string;
-  totalValue: string;
+
   email: string;
 };
 
@@ -49,26 +52,38 @@ export default function AccountsTable({ accounts }: { accounts: Account[] }) {
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white text-black shadow-md hover:shadow-lg transition-shadow duration-500 animate-fadeIn">
-      {/* Header */}
-      <div className="bg-zinc-100 px-4 py-3 text-sm font-semibold tracking-wide border-b border-zinc-200">
-        Accounts
+      {/* Enhanced Header */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-100 px-6 py-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-blue-100 rounded-lg">
+            <UserStar className="w-5 h-5 text-blue-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Account List
+            </h3>
+            <p className="text-sm text-gray-500">
+              View and manage client trading accounts, balances, and KYC status
+              in real time.
+            </p>
+          </div>
+        </div>
       </div>
-
       {/* Table */}
       <div className="overflow-x-auto ">
         <table className="min-w-full divide-y divide-zinc-200 text-sm">
-          <thead className="bg-white">
+          <thead className="bg-gray-50">
             <tr>
               {[
-                "Name",
-                "MT5",
+                "Account",
+
                 "Type",
                 "Leverage",
                 "Balance",
                 "Equity",
-                "Total",
+
                 "Created",
-                "KYC",
+
                 "Status",
               ].map((h) => (
                 <th
@@ -85,35 +100,25 @@ export default function AccountsTable({ accounts }: { accounts: Account[] }) {
             {rows.map((a, idx) => (
               <tr
                 key={a.id}
-                className="bg-white hover:bg-zinc-50 transition-colors duration-300 ease-in-out transform hover:scale-[1.01] hover:shadow-sm"
+                className="bg-white hover:bg-zinc-50 "
                 style={{ animationDelay: `${idx * 0.05}s` }}
               >
-                <td className="px-4 py-3 font-mono text-xs text-black">
-                  {a.mt5Account}
-                </td>
-                <td className="px-4 py-3 font-medium">
-                  {a.name}
-                  <p className="text-xs text-zinc-500">{a.email}</p>
-                </td>
-                <td className="px-4 py-3">
-                  <Badge tone={a.accountType === "GOLD" ? "amber" : "indigo"}>
+                <td className="px-4 py-5 font-medium">{a.mt5Account}</td>
+                <td className="px-4 py-5">
+                  <Badge tone={a.accountType === "ECN" ? "amber" : "indigo"}>
                     {a.accountType}
                   </Badge>
                 </td>
-                <td className="px-4 py-3">{a.leverage}</td>
-                <td className="px-4 py-3 font-semibold text-emerald-600">
+                <td className="px-4 py-5">{a.leverage}</td>
+                <td className="px-4 py-5 font-semibold text-emerald-600">
                   ${a.balance}
                 </td>
-                <td className="px-4 py-3 text-blue-600">${a.equity}</td>
-                <td className="px-4 py-3 text-violet-600">${a.totalValue}</td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {formatDate(a.createdAt)}
+                <td className="px-4 py-5 text-blue-600">${a.equity}</td>
+
+                <td className="px-4 py-5 whitespace-nowrap">
+                  <div>{formatDate(a.createdAt)}</div>
                 </td>
-                <td className="px-4 py-3">
-                  <Badge tone={a.kycStatus === "Verified" ? "emerald" : "zinc"}>
-                    {a.kycStatus}
-                  </Badge>
-                </td>
+
                 <td className="px-4 py-3">
                   <Badge tone={a.status ? "emerald" : "zinc"}>
                     {a.status ? "Active" : "Inactive"}

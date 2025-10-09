@@ -1,44 +1,43 @@
 "use client";
 
+type KpiCardProps = {
+  label: string;
+  value: string;
+  delta?: string;
+  className?: string;
+};
+
 export default function KpiCard({
   label,
   value,
   delta,
   className = "",
-}: {
-  label: string;
-  value: string;
-  delta?: string;
-  className?: string;
-}) {
-  // Decide gradient based on label first, then fallback to delta
+}: KpiCardProps) {
   const getColor = () => {
     if (label.toLowerCase().includes("balance")) {
       return {
-        from: "#FF75F9", // Blue
-        to: "#3D46F5", //
+        from: "#FF75F9",
+        to: "#3D46F5",
         text: "#ffffff",
         delta: "#00008B",
       };
     }
     if (label.toLowerCase().includes("deposit")) {
       return {
-        from: "#DFDFB5", // Soft yellow
-        to: "#33DC46", // Green
+        from: "#DFDFB5",
+        to: "#33DC46",
         text: "#ffffff",
         delta: "#14532d",
       };
     }
     if (label.toLowerCase().includes("withdrawal")) {
       return {
-        from: "#FFFF96", // Orange
-        to: "#EB6125", // Golden
+        from: "#FFFF96",
+        to: "#EB6125",
         text: "#ffffff",
         delta: "#7f1d1d",
       };
     }
-
-    // If not matched, fallback to delta logic
     if (!delta)
       return {
         from: "#49D6FF",
@@ -48,14 +47,14 @@ export default function KpiCard({
       };
     if (delta.includes("↑"))
       return {
-        from: "#10B981", // Teal
+        from: "#10B981",
         to: "#6EE7B7",
         text: "#ffffff",
         delta: "#065f46",
       };
     if (delta.includes("↓"))
       return {
-        from: "#FCA5A5", // Red
+        from: "#FCA5A5",
         to: "#EF4444",
         text: "#ffffff",
         delta: "#7f1d1d",
@@ -73,13 +72,13 @@ export default function KpiCard({
 
   return (
     <div
-      className={`rounded-xl p-6 flex flex-col justify-center items-start
+      className={`rounded-xl py-12 px-8 flex flex-col justify-center items-start
                   hover:scale-105 hover:shadow-2xl transition-all duration-500 ${className}`}
       style={{
         background: `linear-gradient(135deg, ${color.from}, ${color.to})`,
       }}
     >
-      <div className="text-base font-medium" style={{ color: color.text }}>
+      <div className="text-lg font-medium" style={{ color: color.text }}>
         {label}
       </div>
       <div className="mt-2 text-3xl font-bold" style={{ color: color.text }}>
@@ -87,7 +86,7 @@ export default function KpiCard({
       </div>
       {delta && (
         <div
-          className="mt-1 text-lg font-semibold"
+          className="mt-2 text-lg font-semibold"
           style={{ color: color.delta }}
         >
           {delta}

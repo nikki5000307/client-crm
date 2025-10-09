@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MoreHorizontal,
@@ -11,13 +11,11 @@ import {
   TrendingUp,
   Plus,
   Settings,
-  Trash2,
   Activity,
   ArrowUpRight,
   ArrowDownLeft,
   ChevronDown,
   ChevronUp,
-  Filter,
   Calendar,
 } from "lucide-react";
 
@@ -26,6 +24,7 @@ interface Transaction {
   type: "deposit" | "withdrawal";
   amount: string;
   date: string;
+  timetaken: string;
   status: "completed" | "pending" | "failed";
   method: string;
 }
@@ -41,6 +40,13 @@ interface Account {
   profitLoss: string;
   status: string;
   transactions: Transaction[];
+}
+function getRandomTimeFormatted(): string {
+  const hours = Math.floor(Math.random() * 24);
+  const minutes = Math.floor(Math.random() * 60);
+  const seconds = Math.floor(Math.random() * 60);
+
+  return `${hours} hrs ${minutes} mins ${seconds} secs`;
 }
 
 const generateRandomTransactions = (): Transaction[] => {
@@ -69,6 +75,7 @@ const generateRandomTransactions = (): Transaction[] => {
       type: types[Math.floor(Math.random() * types.length)],
       amount: `$${(Math.random() * 5000 + 100).toFixed(2)}`,
       date: randomDate.toISOString().split("T")[0],
+      timetaken: getRandomTimeFormatted(),
       status: statuses[Math.floor(Math.random() * statuses.length)],
       method: methods[Math.floor(Math.random() * methods.length)],
     });
@@ -122,13 +129,33 @@ export default function AccountList() {
   const [accounts, setAccounts] = useState(initialAccounts);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
-  const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
+
   const [showInvestor, setShowInvestor] = useState(false);
   const [showMaster, setShowMaster] = useState(false);
   const [expandedAccount, setExpandedAccount] = useState<number | null>(null);
-  const [dateFilter, setDateFilter] = useState<string>("30days");
+
   const [showFilterMenu, setShowFilterMenu] = useState(false);
 
+  const [dateFilter, setDateFilter] = useState("Today");
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Click outside handler
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowFilterMenu(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
     alert("Copied to clipboard!");
@@ -141,7 +168,7 @@ export default function AccountList() {
 
   const handleWithdrawal = (accountId: number) => {
     // Redirect to withdrawal page
-    window.location.href = `/withdraw?account=${accountId}`;
+    window.location.href = `/withdrawal?account=${accountId}`;
   };
 
   const filterTransactions = (transactions: Transaction[]) => {
@@ -155,21 +182,19 @@ export default function AccountList() {
       case "7days":
         filterDate.setDate(now.getDate() - 7);
         break;
+      case "14days":
+        filterDate.setDate(now.getDate() - 14);
+        break;
       case "30days":
         filterDate.setDate(now.getDate() - 30);
         break;
-      case "1week":
-        filterDate.setDate(now.getDate() - 7);
+      case "60days":
+        filterDate.setDate(now.getDate() - 60);
         break;
-      case "2weeks":
-        filterDate.setDate(now.getDate() - 14);
+      case "90days":
+        filterDate.setDate(now.getDate() - 90);
         break;
-      case "4weeks":
-        filterDate.setDate(now.getDate() - 28);
-        break;
-      case "6weeks":
-        filterDate.setDate(now.getDate() - 42);
-        break;
+
       default:
         return transactions;
     }
@@ -180,20 +205,26 @@ export default function AccountList() {
   };
 
   const getFilterLabel = () => {
-    const labels: { [key: string]: string } = {
-      "1day": "Last 1 Day",
-      "7days": "Last 7 Days",
-      "30days": "Last 30 Days",
-      "1week": "Last 1 Week",
-      "2weeks": "Last 2 Weeks",
-      "4weeks": "Last 4 Weeks",
-      "6weeks": "Last 6 Weeks",
-    };
-    return labels[dateFilter] || "Last 30 Days";
+    switch (dateFilter) {
+      case "Today":
+        return "Today";
+      case "7days":
+        return "Last 7 Days";
+      case "14days":
+        return "Last 14 Days";
+      case "30days":
+        return "Last 30 Days";
+      case "60days":
+        return "Last 60 Days";
+      case "90days":
+        return "Last 90 Days";
+      default:
+        return "Select";
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-2">
       <motion.div
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -434,16 +465,6 @@ export default function AccountList() {
                               <Settings className="w-4 h-4" />
                               Edit Account
                             </button>
-                            <button
-                              onClick={() => {
-                                setAccountToDelete(acc);
-                                setOpenMenu(null);
-                              }}
-                              className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 flex items-center gap-3"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                              Delete Account
-                            </button>
                           </div>
                         )}
                       </div>
@@ -520,121 +541,157 @@ export default function AccountList() {
                           <h3 className="text-lg font-bold text-gray-800">
                             Transaction History
                           </h3>
-                          <div className="relative">
-                            <button
-                              onClick={() => setShowFilterMenu(!showFilterMenu)}
-                              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                          <div className="p-4">
+                            {/* Filter Dropdown */}
+                            <div
+                              className="relative inline-block"
+                              ref={dropdownRef}
                             >
-                              <Filter className="w-4 h-4" />
-                              <Calendar className="w-4 h-4" />
-                              <span className="text-sm">
-                                {getFilterLabel()}
-                              </span>
-                              <ChevronDown className="w-4 h-4" />
-                            </button>
+                              <button
+                                onClick={() =>
+                                  setShowFilterMenu(!showFilterMenu)
+                                }
+                                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                              >
+                                <Calendar className="w-4 h-4" />
+                                <span className="text-sm">
+                                  {getFilterLabel()}
+                                </span>
+                                <ChevronDown className="w-4 h-4" />
+                              </button>
 
-                            {showFilterMenu && (
-                              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-2xl z-20 overflow-hidden">
-                                <div className="py-2">
-                                  <p className="px-4 py-2 text-xs uppercase tracking-wider text-gray-500 font-bold">
-                                    Days
-                                  </p>
-                                  {["1day", "7days", "30days"].map((filter) => (
-                                    <button
-                                      key={filter}
-                                      onClick={() => {
-                                        setDateFilter(filter);
-                                        setShowFilterMenu(false);
-                                      }}
-                                      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${dateFilter === filter ? "bg-blue-50 text-blue-700" : "text-gray-700"}`}
-                                    >
-                                      {filter === "1day" && "Last 1 Day"}
-                                      {filter === "7days" && "Last 7 Days"}
-                                      {filter === "30days" && "Last 30 Days"}
-                                    </button>
-                                  ))}
-                                  <hr className="my-2" />
-                                  <p className="px-4 py-2 text-xs uppercase tracking-wider text-gray-500 font-bold">
-                                    Weeks
-                                  </p>
-                                  {["1week", "2weeks", "4weeks", "6weeks"].map(
-                                    (filter) => (
+                              {showFilterMenu && (
+                                <div className="absolute right-0 mt-2 w-48 mb-4 bg-white border border-gray-200 rounded-xl shadow-2xl z-30 overflow-hidden">
+                                  <div className="py-2">
+                                    {[
+                                      "Today",
+                                      "7days",
+                                      "14days",
+                                      "30days",
+                                      "60days",
+                                      "90days",
+                                    ].map((filter) => (
                                       <button
                                         key={filter}
                                         onClick={() => {
                                           setDateFilter(filter);
                                           setShowFilterMenu(false);
                                         }}
-                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${dateFilter === filter ? "bg-blue-50 text-blue-700" : "text-gray-700"}`}
+                                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
+                                          dateFilter === filter
+                                            ? "bg-blue-50 text-blue-700"
+                                            : "text-gray-700"
+                                        }`}
                                       >
-                                        {filter === "1week" && "Last 1 Week"}
-                                        {filter === "2weeks" && "Last 2 Weeks"}
-                                        {filter === "4weeks" && "Last 4 Weeks"}
-                                        {filter === "6weeks" && "Last 6 Weeks"}
+                                        {filter === "Today" && "Today"}
+                                        {filter === "7days" && "Last 7 Days"}
+                                        {filter === "14days" && "Last 14 Days"}
+                                        {filter === "30days" && "Last 30 Days"}
+                                        {filter === "60days" && "Last 60 Days"}
+                                        {filter === "90days" && "Last 90 Days"}
                                       </button>
-                                    )
-                                  )}
+                                    ))}
+                                  </div>
                                 </div>
-                              </div>
-                            )}
+                              )}
+                            </div>
                           </div>
                         </div>
 
-                        {/* Transactions List */}
+                        {/* Transactions Table */}
                         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                           <div className="max-h-64 overflow-y-auto">
-                            {filterTransactions(acc.transactions).map(
-                              (transaction) => (
-                                <div
-                                  key={transaction.id}
-                                  className="flex items-center justify-between p-4 border-b border-gray-100 last:border-b-0"
-                                >
-                                  <div className="flex items-center gap-3">
-                                    <div
-                                      className={`p-2 rounded-lg ${transaction.type === "deposit" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
+                            <table className="w-full text-left text-sm">
+                              <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
+                                <tr>
+                                  <th className="px-4 py-3">Type</th>
+                                  <th className="px-4 py-3">Method</th>
+                                  <th className="px-4 py-3 text-right">
+                                    Amount
+                                  </th>
+                                  <th className="px-4 py-3 text-right">
+                                    Time Taken
+                                  </th>
+                                  <th className="px-4 py-3 text-center">
+                                    Status
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-gray-100">
+                                {filterTransactions(acc.transactions).map(
+                                  (transaction) => (
+                                    <tr
+                                      key={transaction.id}
+                                      className="hover:bg-gray-50"
                                     >
-                                      {transaction.type === "deposit" ? (
-                                        <ArrowDownLeft className="w-4 h-4" />
-                                      ) : (
-                                        <ArrowUpRight className="w-4 h-4" />
-                                      )}
-                                    </div>
-                                    <div>
-                                      <p className="font-medium text-gray-800 capitalize">
-                                        {transaction.type}
-                                      </p>
-                                      <p className="text-sm text-gray-500">
+                                      {/* Type + Icon */}
+                                      <td className="px-4 py-3 flex items-center gap-3">
+                                        <div
+                                          className={`p-2 rounded-lg ${
+                                            transaction.type === "deposit"
+                                              ? "bg-green-100 text-green-700"
+                                              : "bg-red-100 text-red-700"
+                                          }`}
+                                        >
+                                          {transaction.type === "deposit" ? (
+                                            <ArrowDownLeft className="w-4 h-4" />
+                                          ) : (
+                                            <ArrowUpRight className="w-4 h-4" />
+                                          )}
+                                        </div>
+                                        <span className="font-medium text-gray-800 capitalize">
+                                          {transaction.type}
+                                        </span>
+                                      </td>
+
+                                      {/* Method */}
+                                      <td className="px-4 py-3 text-gray-600">
                                         {transaction.method}
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <div className="text-right">
-                                    <p
-                                      className={`font-bold ${transaction.type === "deposit" ? "text-green-600" : "text-red-600"}`}
-                                    >
-                                      {transaction.type === "deposit"
-                                        ? "+"
-                                        : "-"}
-                                      {transaction.amount}
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                      {transaction.date}
-                                    </p>
-                                  </div>
-                                  <span
-                                    className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                      transaction.status === "completed"
-                                        ? "bg-green-100 text-green-700"
-                                        : transaction.status === "pending"
-                                          ? "bg-yellow-100 text-yellow-700"
-                                          : "bg-red-100 text-red-700"
-                                    }`}
-                                  >
-                                    {transaction.status}
-                                  </span>
-                                </div>
-                              )
-                            )}
+                                      </td>
+
+                                      {/* Amount + Date */}
+                                      <td className="px-4 py-3 text-right">
+                                        <p
+                                          className={`font-bold ${
+                                            transaction.type === "deposit"
+                                              ? "text-green-600"
+                                              : "text-red-600"
+                                          }`}
+                                        >
+                                          {transaction.type === "deposit"
+                                            ? "+"
+                                            : "-"}
+                                          {transaction.amount}
+                                        </p>
+                                        <p className="text-xs text-gray-500">
+                                          {transaction.date}
+                                        </p>
+                                      </td>
+
+                                      {/* Time Taken */}
+                                      <td className="px-4 py-3 text-right text-sm font-medium text-gray-500">
+                                        {transaction.timetaken}
+                                      </td>
+
+                                      {/* Status */}
+                                      <td className="px-4 py-3 text-center">
+                                        <span
+                                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                                            transaction.status === "completed"
+                                              ? "bg-green-100 text-green-700"
+                                              : transaction.status === "pending"
+                                                ? "bg-yellow-100 text-yellow-700"
+                                                : "bg-red-100 text-red-700"
+                                          }`}
+                                        >
+                                          {transaction.status}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  )
+                                )}
+                              </tbody>
+                            </table>
                           </div>
                         </div>
                       </div>
@@ -680,7 +737,7 @@ export default function AccountList() {
                   {/* Investor Password */}
                   <div className="space-y-3">
                     <label className="block text-gray-700 font-medium text-sm uppercase tracking-wider">
-                      Current Investor Password
+                      Current Master Password
                     </label>
                     <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden">
                       <input
@@ -713,7 +770,7 @@ export default function AccountList() {
                   {/* New Investor Password */}
                   <div className="space-y-3">
                     <label className="block text-gray-700 font-medium text-sm uppercase tracking-wider">
-                      Create New Investor Password
+                      Create New Master Password
                     </label>
                     <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden">
                       <input
@@ -739,7 +796,7 @@ export default function AccountList() {
                   {/* Master Password */}
                   <div className="space-y-3">
                     <label className="block text-gray-700 font-medium text-sm uppercase tracking-wider">
-                      Current Master Password
+                      Current Invester Password
                     </label>
                     <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden">
                       <input
@@ -768,7 +825,7 @@ export default function AccountList() {
                   {/* New Master Password */}
                   <div className="space-y-3">
                     <label className="block text-gray-700 font-medium text-sm uppercase tracking-wider">
-                      Create New Master Password
+                      Create New Invester Password
                     </label>
                     <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden">
                       <input
@@ -809,59 +866,130 @@ export default function AccountList() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Delete Modal */}
-        <AnimatePresence>
-          {accountToDelete && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-white border border-gray-200 rounded-3xl shadow-2xl w-full max-w-md p-8 text-center"
-              >
-                <div className="p-4 bg-red-100 text-red-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
-                  <Trash2 className="w-8 h-8" />
-                </div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-4">
-                  Delete Account
-                </h2>
-                <p className="text-gray-600 mb-8">
-                  Are you sure you want to delete{" "}
-                  <span className="font-bold">
-                    {accountToDelete.accountNumber}
-                  </span>
-                  ? This action cannot be undone.
-                </p>
-                <div className="flex justify-center gap-4">
-                  <button
-                    onClick={() => setAccountToDelete(null)}
-                    className="px-6 py-3 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAccounts(
-                        accounts.filter((a) => a.id !== accountToDelete.id)
-                      );
-                      setAccountToDelete(null);
-                    }}
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold hover:from-red-600 hover:to-orange-600 transition-colors"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.7; }
+          33% { transform: translateY(-15px) rotate(2deg); opacity: 1; }
+          66% { transform: translateY(5px) rotate(-1deg); opacity: 0.8; }
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(30px) scale(0.95); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes slideInLeft {
+          from { opacity: 0; transform: translateX(-20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .animate-float {
+          animation: float 4s ease-in-out infinite;
+        }
+        
+        .animate-fadeIn {
+          animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .animate-fadeInUp {
+          animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .animate-slideInLeft {
+          animation: slideInLeft 0.6s ease-out forwards;
+        }
+        
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+
+        .glow-card {
+          box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .glow-selected {
+          box-shadow: 0 0 40px rgba(59, 130, 246, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .glow-hover:hover {
+          box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .glow-form {
+          box-shadow: 0 0 50px rgba(59, 130, 246, 0.2);
+        }
+
+        .glow-input {
+          box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+        }
+
+        .glow-card-mini {
+          box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .glow-details {
+          box-shadow: 0 0 40px rgba(99, 102, 241, 0.2);
+        }
+
+        .glow-icon {
+          box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .glow-check {
+          box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .glow-button {
+          box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .glow-button:hover {
+          box-shadow: 0 0 40px rgba(59, 130, 246, 0.7);
+        }
+        
+        /* Enhanced scrollbar */
+        ::-webkit-scrollbar {
+          width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: linear-gradient(45deg, #f1f5f9, #e2e8f0);
+          border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(45deg, #3b82f6, #6366f1);
+          border-radius: 5px;
+          box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(45deg, #2563eb, #4f46e5);
+          box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Pulse animation for floating orbs */
+        @keyframes pulse {
+          0%, 100% { 
+            transform: scale(1);
+            opacity: 0.3;
+          }
+          50% { 
+            transform: scale(1.1);
+            opacity: 0.5;
+          }
+        }
+      `}</style>
     </div>
   );
 }

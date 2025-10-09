@@ -11,6 +11,81 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
+type AccountTypeOption = {
+  label: string;
+  value: string;
+};
+
+const accountOptions: AccountTypeOption[] = [
+  { label: "250905274 (BASIC)", value: "250905274" },
+];
+
+function AccountDropdown({
+  options,
+  selected,
+  onSelect,
+  placeholder = "Select an account",
+}: {
+  options: AccountTypeOption[];
+  selected: AccountTypeOption | null;
+  onSelect: (option: AccountTypeOption) => void;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 text-left shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition"
+      >
+        {selected ? selected.label : placeholder}
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          tabIndex={-1}
+          className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-gray-300 bg-white shadow-lg focus:outline-none"
+        >
+          {options.map((option) => (
+            <li
+              key={option.value}
+              role="option"
+              aria-selected={selected?.value === option.value}
+              className={`cursor-pointer px-4 py-2 text-gray-700 hover:bg-indigo-100 ${
+                selected?.value === option.value
+                  ? "bg-indigo-100 font-semibold"
+                  : ""
+              }`}
+              onClick={() => {
+                onSelect(option);
+                setOpen(false);
+              }}
+            >
+              {option.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function WithdrawalModal({
   open,
   onClose,
@@ -19,6 +94,7 @@ export default function WithdrawalModal({
   onClose: () => void;
 }) {
   const modalRef = useRef<HTMLDivElement>(null);
+
   const [step, setStep] = useState(1);
   const [bankForm, setBankForm] = useState({
     bankName: "",
@@ -31,6 +107,9 @@ export default function WithdrawalModal({
   >(null);
   const [walletID, setWalletID] = useState("");
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
+
+  const [selectedAccount, setSelectedAccount] =
+    useState<AccountTypeOption | null>(null);
 
   const accountDetails = {
     accountId: "250905274",
@@ -55,6 +134,7 @@ export default function WithdrawalModal({
     setWalletType(null);
     setWalletID("");
     setAlertMessage(null);
+    setSelectedAccount(null);
     onClose();
   };
 
@@ -114,6 +194,7 @@ export default function WithdrawalModal({
           <button
             onClick={handleClose}
             className="absolute right-4 top-4 text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-full transition-all duration-200 hover:scale-110"
+            aria-label="Close modal"
           >
             <X className="h-5 w-5" />
           </button>
@@ -137,12 +218,11 @@ export default function WithdrawalModal({
                 <label className="block text-sm font-semibold text-gray-700">
                   Select Account
                 </label>
-                <select className="w-full border-2 border-gray-200 rounded-2xl px-4 py-3 text-gray-800 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-200 bg-white/80 backdrop-blur-sm">
-                  <option value={accountDetails.accountId}>
-                    {accountDetails.accountId} ({accountDetails.accountType}) -
-                    ${accountDetails.availableBalance}
-                  </option>
-                </select>
+                <AccountDropdown
+                  options={accountOptions}
+                  selected={selectedAccount}
+                  onSelect={setSelectedAccount}
+                />
               </div>
 
               <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-5 shadow-sm">
@@ -184,6 +264,7 @@ export default function WithdrawalModal({
                 <button
                   onClick={() => setStep(2)}
                   className="group px-8 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2"
+                  disabled={!selectedAccount}
                 >
                   Continue
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -191,7 +272,6 @@ export default function WithdrawalModal({
               </div>
             </div>
           )}
-
           {/* Step 2: Choose Method */}
           {step === 2 && (
             <div className="space-y-6 animate-in slide-in-from-right-5 duration-500">

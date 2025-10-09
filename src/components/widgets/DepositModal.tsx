@@ -1,58 +1,76 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   X,
   Copy,
   ChevronLeft,
-  Plus,
   CreditCard,
   Building2,
   CheckCircle,
 } from "lucide-react";
 
-const bankAccounts = [
-  {
-    accountHolderName: "Shayam",
-    accountNumber: "345210876167",
-    bankName: "Bank Of Baroda",
-    ifsc_swift: "BOB000357884",
-    qrCode: "../assets/qr-code-sample.png",
-    paymentLink: "https://rrugurukul.click/?i=1",
-    active: true,
-  },
-  {
-    accountHolderName: "Vishal Kumar Mandal",
-    accountNumber: "12345655432",
-    bankName: "State Bank Of India",
-    ifsc_swift: "SBIN000234884",
-    qrCode: "../../assets/qr-code-sample.png",
-    paymentLink: "https://rrugurukul.click/?i=1",
-    active: true,
-  },
-  {
-    accountHolderName: "Ram Mohan Roy",
-    accountNumber: "32456789",
-    bankName: "State Bank Of India",
-    ifsc_swift: "SBIN000234884",
-    qrCode: "../../assets/qr-code-sample.png",
-    paymentLink: "https://payment.page/demo/",
-    active: true,
-  },
+type AccountTypeOption = {
+  label: string;
+  value: string;
+};
+type AccountTypeProps = {
+  options: AccountTypeOption[];
+  selected: AccountTypeOption | null;
+  onSelect: (option: AccountTypeOption) => void;
+  placeholder?: string;
+};
+const AccountTypeOption = [
+  { label: "250901271 (BASIC)", value: "250901271" },
+  { label: "250901272 (PREMIUM)", value: "250901272" },
 ];
+function AccountDropdown({
+  options,
+  selected,
+  onSelect,
+  placeholder = "Select an option",
+}: AccountTypeProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-const wallets = [
-  {
-    walletName: "Bitcoin",
-    walletAddress: "wertyui9876543234tyhy6ygy6yhy",
-    active: true,
-  },
-  {
-    walletName: "USDT (TRC20)",
-    walletAddress: "123456345678RDTFYHNJMK56TYHIUJ",
-    active: true,
-  },
-];
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full border-2 border-gray-300 rounded-2xl px-6 py-4 text-lg text-left focus:border-purple-500 focus:outline-none"
+      >
+        {selected ? selected.label : placeholder}
+      </button>
+      {open && (
+        <ul className="absolute w-full bg-white border-2 border-gray-300 rounded-2xl mt-1 max-h-60 overflow-y-auto z-10">
+          {options.map((option) => (
+            <li
+              key={option.value}
+              className="px-6 py-3 cursor-pointer hover:bg-purple-50"
+              onClick={() => {
+                onSelect(option);
+                setOpen(false);
+              }}
+            >
+              {option.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function DepositModal({
   open,
@@ -61,28 +79,95 @@ export default function DepositModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const modalContentRef = useRef<HTMLDivElement>(null);
+
   const [step, setStep] = useState<
     "method" | "bankSelect" | "bankDetails" | "walletSelect" | "walletDetails"
   >("method");
   const [selectedBank, setSelectedBank] = useState<any>(null);
   const [selectedWallet, setSelectedWallet] = useState<any>(null);
+  const [selectedAccount, setSelectedAccount] =
+    useState<AccountTypeOption | null>(null);
 
-  // Reset everything whenever modal closes
+  const bankAccounts = [
+    {
+      accountHolderName: "Shayam",
+      accountNumber: "345210876167",
+      bankName: "Bank Of Baroda",
+      ifsc_swift: "BOB000357884",
+      qrCode: "../assets/qr-code-sample.png",
+      paymentLink: "https://rrugurukul.click/?i=1",
+      active: true,
+    },
+    {
+      accountHolderName: "Vishal Kumar Mandal",
+      accountNumber: "12345655432",
+      bankName: "State Bank Of India",
+      ifsc_swift: "SBIN000234884",
+      qrCode: "../../assets/qr-code-sample.png",
+      paymentLink: "https://rrugurukul.click/?i=1",
+      active: true,
+    },
+    {
+      accountHolderName: "Ram Mohan Roy",
+      accountNumber: "32456789",
+      bankName: "State Bank Of India",
+      ifsc_swift: "SBIN000234884",
+      qrCode: "../../assets/qr-code-sample.png",
+      paymentLink: "https://payment.page/demo/",
+      active: true,
+    },
+  ];
+
+  const wallets = [
+    {
+      walletName: "Bitcoin",
+      walletAddress: "wertyui9876543234tyhy6ygy6yhy",
+      qrCode: "../assets/qr-code-sample.png",
+      paymentLink: "https://payment.page/demo/",
+      active: true,
+    },
+    {
+      walletName: "USDT (TRC20)",
+      walletAddress: "123456345678RDTFYHNJMK56TYHIUJ",
+      qrCode: "../assets/qr-code-sample.png",
+      paymentLink: "https://payment.page/demo/",
+      active: true,
+    },
+  ];
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        modalContentRef.current &&
+        !modalContentRef.current.contains(event.target as Node)
+      ) {
+        onClose();
+      }
+    }
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [open, onClose]);
+
   useEffect(() => {
     if (!open) {
       setStep("method");
       setSelectedBank(null);
       setSelectedWallet(null);
+      setSelectedAccount(null);
     }
   }, [open]);
 
   const handleFormSubmit = (data: any) => {
-    console.log("Form submitted:", data);
     alert("Deposit request submitted successfully!");
-    // Reset form and close modal
     setStep("method");
     setSelectedBank(null);
     setSelectedWallet(null);
+    setSelectedAccount(null);
     onClose();
   };
 
@@ -102,7 +187,10 @@ export default function DepositModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto relative">
+      <div
+        className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto relative"
+        ref={modalContentRef}
+      >
         {/* Header */}
         <div className="sticky top-0 bg-white rounded-t-3xl border-b border-gray-200 px-8 py-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -116,11 +204,15 @@ export default function DepositModal({
               </button>
             )}
             <h1 className="text-3xl font-bold text-gray-900">
-              {step === "method" && "Select Payment Method"}
-              {step === "bankSelect" && "Select Bank Account"}
-              {step === "bankDetails" && "Deposit Funds"}
-              {step === "walletSelect" && "Select Wallet"}
-              {step === "walletDetails" && "Deposit Funds"}
+              {step === "method"
+                ? "Select Payment Method"
+                : step === "bankSelect"
+                  ? "Select Bank Account"
+                  : step === "bankDetails"
+                    ? "Deposit Funds"
+                    : step === "walletSelect"
+                      ? "Select Wallet"
+                      : "Deposit Funds"}
             </h1>
           </div>
           <button
@@ -133,7 +225,6 @@ export default function DepositModal({
         </div>
 
         <div className="p-8">
-          {/* Step 1: Choose Method */}
           {step === "method" && (
             <div className="space-y-8">
               <div className="text-center">
@@ -192,7 +283,6 @@ export default function DepositModal({
             </div>
           )}
 
-          {/* Step 2a: Select Bank - NEW CLEAN CARD STYLE */}
           {step === "bankSelect" && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -205,9 +295,7 @@ export default function DepositModal({
                     }}
                     className="cursor-pointer transform hover:scale-105 transition-all duration-300 group"
                   >
-                    {/* Clean Modern Card Style */}
                     <div className="bg-white border-2 border-gray-200 hover:border-indigo-500 rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
-                      {/* Header with Bank Icon and Status */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
@@ -227,7 +315,6 @@ export default function DepositModal({
                         )}
                       </div>
 
-                      {/* Account Details */}
                       <div className="space-y-3">
                         <div>
                           <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">
@@ -257,7 +344,6 @@ export default function DepositModal({
                         </div>
                       </div>
 
-                      {/* Status Badge */}
                       <div className="mt-4 pt-4 border-t border-gray-100">
                         <span
                           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
@@ -273,32 +359,18 @@ export default function DepositModal({
                   </div>
                 ))}
               </div>
-
-              {/* Add Account Button */}
-              <div className="flex justify-center mt-12">
-                <button
-                  onClick={() =>
-                    alert("Add bank account functionality coming soon!")
-                  }
-                  className="flex items-center gap-3 bg-white border-2 border-indigo-600 text-indigo-600 rounded-2xl px-8 py-4 font-semibold text-lg hover:bg-indigo-600 hover:text-white transition-all duration-300 shadow-lg hover:shadow-xl"
-                  aria-label="Add another bank account"
-                >
-                  <Plus size={24} />
-                  Add Another Bank Account
-                </button>
-              </div>
             </div>
           )}
 
-          {/* Step 2b: Bank Details */}
           {step === "bankDetails" && selectedBank && (
             <BankDetailsSection
               selectedBank={selectedBank}
               onSubmit={handleFormSubmit}
+              selectedAccount={selectedAccount}
+              setSelectedAccount={setSelectedAccount}
             />
           )}
 
-          {/* Step 3a: Select Wallet */}
           {step === "walletSelect" && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -336,7 +408,6 @@ export default function DepositModal({
             </div>
           )}
 
-          {/* Step 3b: Wallet Details */}
           {step === "walletDetails" && selectedWallet && (
             <WalletDetailsSection
               selectedWallet={selectedWallet}
@@ -349,7 +420,12 @@ export default function DepositModal({
   );
 }
 
-function BankDetailsSection({ selectedBank, onSubmit }: any) {
+function BankDetailsSection({
+  selectedBank,
+  onSubmit,
+  selectedAccount,
+  setSelectedAccount,
+}: any) {
   const [formData, setFormData] = useState({
     account: "",
     amount: "",
@@ -463,17 +539,12 @@ function BankDetailsSection({ selectedBank, onSubmit }: any) {
             <label className="block text-xl font-semibold text-gray-800 mb-3">
               Select Account
             </label>
-            <select
-              value={formData.account}
-              onChange={(e) =>
-                setFormData({ ...formData, account: e.target.value })
-              }
-              className="w-full border-2 border-gray-300 rounded-2xl px-6 py-4 text-lg focus:border-indigo-500 focus:outline-none transition"
-            >
-              <option value="">Choose your account</option>
-              <option value="250901271">250901271 (BASIC)</option>
-              <option value="250901272">250901272 (PREMIUM)</option>
-            </select>
+            <AccountDropdown
+              options={AccountTypeOption}
+              selected={selectedAccount}
+              onSelect={setSelectedAccount}
+              placeholder="Choose your account"
+            />
           </div>
 
           <div>
@@ -537,7 +608,6 @@ function BankDetailsSection({ selectedBank, onSubmit }: any) {
     </div>
   );
 }
-
 function WalletDetailsSection({ selectedWallet, onSubmit }: any) {
   const [formData, setFormData] = useState({
     account: "",
@@ -560,60 +630,94 @@ function WalletDetailsSection({ selectedWallet, onSubmit }: any) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-12">
-      {/* Wallet Details */}
-      <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8 shadow-xl border border-purple-200">
-        <h3 className="text-3xl font-bold text-purple-900 mb-8 text-center">
-          Wallet Information
-        </h3>
+    <div className="max-w-4xl mx-auto space-y-12 grid grid-cols-1">
+      <div className="max-w-4xl mx-auto space-y-12">
+        {/* Wallet Details */}
+        <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8 shadow-xl border border-purple-200">
+          <h3 className="text-3xl font-bold text-purple-900 mb-8 text-center">
+            Wallet Information
+          </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-lg">
-          <div className="bg-white rounded-2xl p-6 shadow-md">
-            <span className="font-semibold text-purple-800 block mb-2">
-              Payment Type:
-            </span>
-            <span className="text-purple-900">E-Wallet (Cryptocurrency)</span>
-          </div>
+          {/* Parent grid: Wallet Info (left) + QR Code (right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            {/* Wallet Info Cards (Left) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-lg">
+              <div className="bg-white rounded-2xl p-6 shadow-md">
+                <span className="font-semibold text-purple-800 block mb-2">
+                  Payment Type:
+                </span>
+                <span className="text-purple-900">
+                  E-Wallet (Cryptocurrency)
+                </span>
+              </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-md">
-            <span className="font-semibold text-purple-800 block mb-2">
-              Status:
-            </span>
-            <span
-              className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${
-                selectedWallet.active
-                  ? "bg-green-200 text-green-800"
-                  : "bg-red-200 text-red-800"
-              }`}
-            >
-              {selectedWallet.active ? "Active Wallet" : "Inactive"}
-            </span>
-          </div>
+              <div className="bg-white rounded-2xl p-6 shadow-md">
+                <span className="font-semibold text-purple-800 block mb-2">
+                  Status:
+                </span>
+                <span
+                  className={`inline-block px-4 py-2 rounded-full text-sm font-semibold ${
+                    selectedWallet.active
+                      ? "bg-green-200 text-green-800"
+                      : "bg-red-200 text-red-800"
+                  }`}
+                >
+                  {selectedWallet.active ? "Active Wallet" : "Inactive"}
+                </span>
+              </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-md">
-            <span className="font-semibold text-purple-800 block mb-2">
-              Wallet Name:
-            </span>
-            <span className="text-purple-900 font-medium">
-              {selectedWallet.walletName}
-            </span>
-          </div>
+              <div className="bg-white rounded-2xl p-6 shadow-md">
+                <span className="font-semibold text-purple-800 block mb-2">
+                  Wallet Name:
+                </span>
+                <span className="text-purple-900 font-medium">
+                  {selectedWallet.walletName}
+                </span>
+              </div>
 
-          <div className="bg-white rounded-2xl p-6 shadow-md">
-            <span className="font-semibold text-purple-800 block mb-2">
-              Wallet Address:
-            </span>
-            <div className="flex items-center gap-3">
-              <span className="text-purple-900 font-mono text-sm break-all">
-                {selectedWallet.walletAddress}
-              </span>
-              <button
-                onClick={copyToClipboard}
-                className="p-2 bg-purple-100 hover:bg-purple-200 rounded-lg transition"
-                aria-label="Copy wallet address"
-              >
-                <Copy size={20} className="text-purple-700" />
-              </button>
+              <div className="bg-white rounded-2xl p-6 shadow-md">
+                <span className="font-semibold text-purple-800 block mb-2">
+                  Wallet Address:
+                </span>
+                <div className="flex items-center gap-3">
+                  <span className="text-purple-900 font-mono text-sm break-all">
+                    {selectedWallet.walletAddress}
+                  </span>
+                  <button
+                    onClick={copyToClipboard}
+                    className="p-2 bg-purple-100 hover:bg-purple-200 rounded-lg transition"
+                    aria-label="Copy wallet address"
+                  >
+                    <Copy size={20} className="text-purple-700" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* QR Code (Right) */}
+            <div className="text-center">
+              <div className="w-48 h-48 mx-auto bg-gray-100 rounded-2xl shadow-lg border-4 border-white flex items-center justify-center">
+                <span className="text-gray-500">QR Code</span>
+              </div>
+              <div className="mt-6 space-y-3">
+                <a
+                  href={selectedWallet.qrCode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-indigo-700 hover:text-indigo-900 underline text-lg font-semibold"
+                >
+                  View Full QR Code
+                </a>
+                <br />
+                <a
+                  href={selectedWallet.paymentLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block bg-indigo-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition"
+                >
+                  Open Payment Link
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -630,17 +734,6 @@ function WalletDetailsSection({ selectedWallet, onSubmit }: any) {
             <label className="block text-xl font-semibold text-gray-800 mb-3">
               Select Account
             </label>
-            <select
-              value={formData.account}
-              onChange={(e) =>
-                setFormData({ ...formData, account: e.target.value })
-              }
-              className="w-full border-2 border-gray-300 rounded-2xl px-6 py-4 text-lg focus:border-purple-500 focus:outline-none transition"
-            >
-              <option value="">Choose your account</option>
-              <option value="250901271">250901271 (BASIC)</option>
-              <option value="250901272">250901272 (PREMIUM)</option>
-            </select>
           </div>
 
           <div>

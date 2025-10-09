@@ -1,7 +1,9 @@
-import { useState, useMemo } from "react";
+"use client";
+import { useState, useMemo, useRef, useEffect } from "react";
 import {
   Line,
   Area,
+  Bar,
   ComposedChart,
   XAxis,
   YAxis,
@@ -10,8 +12,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { Calendar } from "lucide-react";
-
+import { Calendar, RefreshCw, BarChart3 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 // --- Type Definitions ---
 interface PriceData {
   date: string;
@@ -113,13 +115,24 @@ const allData: PriceData[] = audusdData.map(
 );
 
 const ForexCryptoChart: React.FC = () => {
-  const [timeFilter, setTimeFilter] = useState<string>("1M");
+  const [timeFilter, setTimeFilter] = useState<string>("Today");
   const [customDateRange, setCustomDateRange] = useState<CustomDateRange>({
     start: "",
     end: "",
   });
-  const [chartType, setChartType] = useState<"line" | "area">("line");
+  const [chartType, setChartType] = useState<"line" | "area" | "bar">("line");
   const [selectedSymbols, setSelectedSymbols] = useState<string[]>(["ALL"]);
+  const [isLive, setIsLive] = useState(false);
+
+  // Separate dropdown states
+  const [symbolDropdownOpen, setSymbolDropdownOpen] = useState(false);
+  const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
+  const [chartTypeDropdownOpen, setChartTypeDropdownOpen] = useState(false);
+
+  // Refs for click outside functionality
+  const symbolDropdownRef = useRef<HTMLDivElement>(null);
+  const timeDropdownRef = useRef<HTMLDivElement>(null);
+  const chartTypeDropdownRef = useRef<HTMLDivElement>(null);
 
   const instruments: Instrument[] = [
     {
@@ -172,23 +185,76 @@ const ForexCryptoChart: React.FC = () => {
     },
   ];
 
+  // Click outside functionality
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        symbolDropdownRef.current &&
+        !symbolDropdownRef.current.contains(event.target as Node)
+      ) {
+        setSymbolDropdownOpen(false);
+      }
+      if (
+        timeDropdownRef.current &&
+        !timeDropdownRef.current.contains(event.target as Node)
+      ) {
+        setTimeDropdownOpen(false);
+      }
+      if (
+        chartTypeDropdownRef.current &&
+        !chartTypeDropdownRef.current.contains(event.target as Node)
+      ) {
+        setChartTypeDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Live data effect for Last 7 Days filter
+  useEffect(() => {
+    if (timeFilter === "Today") {
+      setIsLive(true);
+      const interval = setInterval(() => {
+        // This would refresh data in a real implementation
+      }, 5000);
+      return () => clearInterval(interval);
+    } else {
+      setIsLive(false);
+    }
+  }, [timeFilter]);
+
   const filteredData = useMemo(() => {
     const now = new Date();
     let startDate: Date;
 
     switch (timeFilter) {
-      case "TODAY":
-        startDate = new Date(now);
-        startDate.setHours(0, 0, 0, 0);
-        startDate.setDate(startDate.getDate() - 7);
-        break;
-      case "1W":
+      case "Today":
         startDate = new Date(now);
         startDate.setDate(startDate.getDate() - 7);
         break;
-      case "1M":
+      case "Last 7 Days":
+        startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - 7);
+        break;
+      case "Last 14 Days":
+        startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - 14);
+        break;
+      case "Last 30 Days":
         startDate = new Date(now);
         startDate.setDate(startDate.getDate() - 30);
+        break;
+      case "Last 60 Days":
+        startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - 60);
+        break;
+      case "Last 90 Days":
+        startDate = new Date(now);
+        startDate.setDate(startDate.getDate() - 90);
         break;
       case "CUSTOM":
         if (customDateRange.start && customDateRange.end) {
@@ -285,6 +351,8 @@ const ForexCryptoChart: React.FC = () => {
     }
   };
 
+  const navigate = useNavigate();
+
   const handleSymbolChange = (symbol: string) => {
     if (symbol === "ALL") {
       setSelectedSymbols(["ALL"]);
@@ -301,66 +369,243 @@ const ForexCryptoChart: React.FC = () => {
     }
   };
 
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+
+  const handleRefresh = () => {
+    setLastUpdated(new Date());
+  };
+
   return (
-    <div className=" mt-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="">
+      <style>{`
+        .glowing-chart .recharts-line-curve {
+          stroke-width: 3;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        ${getLinesToDisplay()
+          .map(
+            (line) => `
+          .glowing-chart .recharts-line-curve[stroke="${line.color}"] {
+            filter: drop-shadow(0 0 6px ${line.color}40);
+          }
+        `
+          )
+          .join("")}
+        .glowing-chart .recharts-area-curve {
+          filter: drop-shadow(2px 4px 6px currentColor);
+          stroke-width: 3;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .glowing-chart .recharts-line {
+          opacity: 0.95;
+        }
+        .glowing-chart .recharts-area {
+          opacity: 0.95;
+        }
+        .glowing-chart .recharts-bar {
+          opacity: 0.95;
+        }
+        .glowing-chart {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border-radius: 16px;
+          padding: 8px;
+        }
+        @keyframes blink {
+          0%, 50% { opacity: 1; }
+          51%, 100% { opacity: 0.3; }
+        }
+        .live-indicator {
+          animation: blink 1.5s infinite;
+        }
+      `}</style>
+
+      <div className="max-w-7xl mb-2  mx-auto">
         {/* Chart */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20">
+        <div className="bg-white/80 rounded-2xl p-6 shadow-lg border border-white/20">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="p-2 rounded-lg bg-blue-100">
+              <BarChart3 className="h-6 w-6 text-blue-600" />
+            </div>
+            <div className="flex items-center gap-3">
+              <h3 className="text-xl font-bold text-slate-800">
+                Open price & Close price analysis
+              </h3>
+              {isLive && (
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-green-500 rounded-full live-indicator"></div>
+                  <span className="text-sm text-green-600 font-medium">
+                    LIVE
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Filters Card */}
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 mb-6 shadow-xl border border-white/20 flex flex-wrap gap-4 items-end">
+          <div className="bg-white/80  rounded-2xl p-6 mb-6 shadow-xl border border-white/20 flex flex-wrap gap-4 items-end">
             {/* Symbol Dropdown */}
-            <div className="flex flex-col">
-              <label className="text-sm font-medium text-gray-700 mb-1">
+            <div className="relative w-48" ref={symbolDropdownRef}>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
                 Symbol
               </label>
-              <select
-                value={
-                  selectedSymbols.includes("ALL") ? "ALL" : selectedSymbols[0]
-                }
-                onChange={(e) => handleSymbolChange(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              <button
+                onClick={() => setSymbolDropdownOpen(!symbolDropdownOpen)}
+                className="w-full px-4 py-2 border-2 border-blue-500 rounded-lg bg-white shadow-md flex justify-between items-center"
               >
-                <option value="ALL">All Symbols</option>
-                {instruments.map((instrument) => (
-                  <option key={instrument.key} value={instrument.key}>
-                    {instrument.name}
-                  </option>
-                ))}
-              </select>
+                {selectedSymbols.includes("ALL")
+                  ? "All Symbols"
+                  : selectedSymbols.join(", ")}
+                <svg
+                  className="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {symbolDropdownOpen && (
+                <div className="absolute mt-1 w-full bg-white border-2 border-blue-500 rounded-lg shadow-lg z-10 max-h-60 overflow-auto">
+                  <div
+                    onClick={() => handleSymbolChange("ALL")}
+                    className={`px-4 py-2 cursor-pointer hover:bg-blue-100 border-b border-gray-200 ${
+                      selectedSymbols.includes("ALL")
+                        ? "bg-blue-100 font-semibold"
+                        : ""
+                    }`}
+                  >
+                    All Symbols
+                  </div>
+                  {instruments.map((instrument) => (
+                    <div
+                      key={instrument.key}
+                      onClick={() => handleSymbolChange(instrument.key)}
+                      className={`px-4 py-2 cursor-pointer hover:bg-blue-100 border-b border-gray-200 last:border-b-0 ${
+                        selectedSymbols.includes(instrument.key)
+                          ? "bg-blue-100 font-semibold"
+                          : ""
+                      }`}
+                    >
+                      {instrument.name}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Time Dropdown */}
-            <div className="flex flex-col">
+            <div className="relative w-40" ref={timeDropdownRef}>
               <label className="text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
                 <Calendar className="w-4 h-4 text-gray-600" /> Time
               </label>
-              <select
-                value={timeFilter}
-                onChange={(e) => setTimeFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              <button
+                onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
+                className="w-full px-4 py-2 border-2 border-green-500 rounded-lg bg-white shadow-md flex justify-between items-center"
               >
-                <option value="TODAY">Today</option>
-                <option value="1W">Last Week</option>
-                <option value="1M">Last Month</option>
-                <option value="CUSTOM">Custom Range</option>
-              </select>
+                {timeFilter}
+                <svg
+                  className="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {timeDropdownOpen && (
+                <div className="absolute mt-1 w-full bg-white border-2 border-green-500 rounded-lg shadow-lg z-10 max-h-48 overflow-auto">
+                  {[
+                    "Last 7 Days",
+                    "Last 14 Days",
+                    "Last 30 Days",
+                    "Last 60 Days",
+                    "Last 90 Days",
+                    "CUSTOM",
+                  ].map((option) => (
+                    <div
+                      key={option}
+                      onClick={() => {
+                        setTimeFilter(option);
+                        setTimeDropdownOpen(false);
+                      }}
+                      className={`px-4 py-2 cursor-pointer hover:bg-green-100 border-b border-gray-200 last:border-b-0 ${
+                        timeFilter === option
+                          ? "bg-green-100 font-semibold"
+                          : ""
+                      }`}
+                    >
+                      {option === "CUSTOM" ? "Custom Range" : option}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Chart Type */}
-            <div className="flex flex-col">
+            {/* Chart Type Dropdown */}
+            <div className="relative w-40" ref={chartTypeDropdownRef}>
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Chart Type
               </label>
-              <select
-                value={chartType}
-                onChange={(e) =>
-                  setChartType(e.target.value as "line" | "area")
-                }
-                className="px-3 py-2  border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+              <button
+                onClick={() => setChartTypeDropdownOpen(!chartTypeDropdownOpen)}
+                className="w-full px-4 py-2 border-2 border-orange-500 rounded-lg bg-white lg:shadow-orange-500 flex justify-between items-center"
               >
-                <option value="line">Line</option>
-                <option value="area">Area</option>
-              </select>
+                {chartType === "line"
+                  ? "Line"
+                  : chartType === "area"
+                    ? "Area"
+                    : "Bar"}
+                <svg
+                  className="w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {chartTypeDropdownOpen && (
+                <div className="absolute mt-1 w-full bg-white border-2 border-orange-500 rounded-lg z-10 max-h-48 overflow-auto">
+                  {["line", "area", "bar"].map((type) => (
+                    <div
+                      key={type}
+                      onClick={() => {
+                        setChartType(type as "line" | "area" | "bar");
+                        setChartTypeDropdownOpen(false);
+                      }}
+                      className={`px-4 py-2 cursor-pointer hover:bg-orange-100 border-b border-gray-200 last:border-b-0 ${
+                        chartType === type ? "bg-orange-100 font-semibold" : ""
+                      }`}
+                    >
+                      {type === "line"
+                        ? "Line"
+                        : type === "area"
+                          ? "Area"
+                          : "Bar"}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Custom Date Range */}
@@ -394,8 +639,24 @@ const ForexCryptoChart: React.FC = () => {
                 />
               </div>
             )}
+
+            {/* Top Controls: Refresh & Last Updated */}
+            <div className="flex right-0 justify-end mb-2">
+              <button
+                onClick={handleRefresh}
+                className="flex items-center gap-2 px-3 py-2 border-2 border-gray-300 rounded-lg bg-white shadow hover:bg-gray-50 transition"
+              >
+                <RefreshCw className="w-4 h-4 text-gray-600" />
+              </button>
+            </div>
+            <div className="justify-end flex mb-2 ">
+              <button className="flex items-center gap-2 px-3 py-1 border-2 border-green-400 rounded-lg lg:shadow-green-400 bg-white shadow hover:bg-gray-50 transition">
+                Live
+              </button>
+            </div>
           </div>
-          <div className="h-96">
+
+          <div className="h-110 mt-5 glowing-chart">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={filteredData}>
                 <defs>
@@ -450,32 +711,54 @@ const ForexCryptoChart: React.FC = () => {
                   wrapperStyle={{ paddingTop: "20px" }}
                   iconType="circle"
                 />
-                {getLinesToDisplay().map((line) =>
-                  chartType === "area" ? (
-                    <Area
-                      key={line.key}
-                      type="monotone"
-                      dataKey={line.key}
-                      stroke={line.color}
-                      fill={`url(#gradient-${line.key})`}
-                      strokeWidth={2}
-                      name={line.name}
-                    />
-                  ) : (
-                    <Line
-                      key={line.key}
-                      type="monotone"
-                      dataKey={line.key}
-                      stroke={line.color}
-                      strokeWidth={3}
-                      dot={false}
-                      name={line.name}
-                      activeDot={{ r: 6, fill: line.color }}
-                    />
-                  )
-                )}
+                {getLinesToDisplay().map((line) => {
+                  if (chartType === "area") {
+                    return (
+                      <Area
+                        key={line.key}
+                        type="monotone"
+                        dataKey={line.key}
+                        stroke={line.color}
+                        fill={`url(#gradient-${line.key})`}
+                        strokeWidth={3}
+                      />
+                    );
+                  } else if (chartType === "bar") {
+                    return (
+                      <Bar
+                        key={line.key}
+                        dataKey={line.key}
+                        fill={`url(#gradient-${line.key})`}
+                        stroke={line.color}
+                        strokeWidth={2}
+                        radius={[2, 2, 0, 0]}
+                      />
+                    );
+                  } else {
+                    return (
+                      <Line
+                        key={line.key}
+                        type="monotone"
+                        dataKey={line.key}
+                        stroke={line.color}
+                        strokeWidth={3}
+                        dot={false}
+                      />
+                    );
+                  }
+                })}
               </ComposedChart>
             </ResponsiveContainer>
+            <div className="justify-end mt-2">
+              <span className="text-sm right-0 text-gray-500">
+                Last updated:{" "}
+                {lastUpdated.toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}
+              </span>
+            </div>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ const transactions = [
   {
     id: 1,
     date: "Sep 9, 2025, 3:33 PM",
+    timetaken: "1 Days, 5 hours, 1 Minutes ago",
     type: "Transfer",
     description: "Internal Transfer",
     amount: -100,
@@ -17,6 +18,7 @@ const transactions = [
   {
     id: 2,
     date: "Sep 9, 2025, 3:33 PM",
+    timetaken: "0 Days, 8 hours, 1 Minutes ago",
     type: "Deposit",
     description: "Bank Deposit",
     amount: 200,
@@ -26,6 +28,7 @@ const transactions = [
   {
     id: 3,
     date: "Sep 10, 2025, 4:00 PM",
+    timetaken: "4 Days, 5 hours, 1 Minutes ago",
     type: "Withdrawal",
     description: "ATM Withdrawal",
     amount: -50,
@@ -181,12 +184,6 @@ export default function TransactionHistoryPage() {
                       Account
                     </th>
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={16} />
-                        Date & Time
-                      </div>
-                    </th>
-                    <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
                       Type
                     </th>
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
@@ -194,6 +191,12 @@ export default function TransactionHistoryPage() {
                     </th>
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
                       Amount
+                    </th>
+                    <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
+                      <div className="flex items-center gap-2">
+                        <Calendar size={16} />
+                        Date & Time
+                      </div>
                     </th>
 
                     <th className="px-8 py-6 text-left text-sm font-bold text-blue-700 uppercase tracking-wider">
@@ -215,9 +218,6 @@ export default function TransactionHistoryPage() {
                           {tx.account}
                         </code>
                       </td>
-                      <td className="px-8 py-6 text-gray-900 font-medium">
-                        {tx.date}
-                      </td>
                       <td className="px-8 py-6">
                         <span className="inline-flex px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-700">
                           {tx.type}
@@ -236,6 +236,10 @@ export default function TransactionHistoryPage() {
                             ? `-$${Math.abs(tx.amount).toFixed(2)}`
                             : `+$${tx.amount.toFixed(2)}`}
                         </span>
+                      </td>
+                      <td className="px-8 py-6 text-gray-900 font-medium inline">
+                        {tx.date}
+                        <p className="text-sm  text-gray-600">{tx.timetaken}</p>
                       </td>
 
                       <td className="px-8 py-6">

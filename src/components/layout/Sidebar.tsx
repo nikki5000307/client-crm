@@ -30,9 +30,14 @@ const menuItems = [
     dropdown: [],
     path: "/open-account",
   },
-  { name: "Account List", icon: Users, dropdown: [], path: "/account-list" },
   {
-    name: "Trading Contest",
+    name: "My Trading Accounts",
+    icon: Users,
+    dropdown: [],
+    path: "/account-list",
+  },
+  {
+    name: "Trading Stats",
     icon: AlignHorizontalDistributeCenter,
     dropdown: [],
     path: "/trading-contest",
@@ -101,9 +106,9 @@ export default function Sidebar() {
       className="hidden bg-white md:flex flex-col border-r border-gray-200 shadow-sm"
     >
       {/* Header */}
-      <div className="h-16 flex items-center justify-between px-4 bg-white border-b border-gray-200">
+      <div className="h-20 flex items-center justify-between px-12 bg-white">
         {!collapsed && (
-          <span className="text-xl font-bold text-gray-800">Client CRM</span>
+          <span className="text-xl font-bold text-gray-800">Test Client</span>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -160,7 +165,7 @@ export default function Sidebar() {
                         <Link
                           key={item.path}
                           to={item.path}
-                          className="text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg px-3 py-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 border-l-2 border-gray-200 hover:border-blue-300"
+                          className="text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg px-3 py-2 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 hover:border-blue-300"
                         >
                           {item.label}
                         </Link>

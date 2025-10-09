@@ -125,11 +125,12 @@ export default function TransactionsTable({
                 Account
               </th>
               <th className="text-left px-6 py-4 text-xs font-bold text-gray-600 uppercase tracking-wider">
-                Payment Method
-              </th>
-              <th className="text-left px-6 py-4 text-xs font-bold text-gray-600 uppercase tracking-wider">
                 Type
               </th>
+              <th className="text-left px-6 py-4 text-xs font-bold text-gray-600 uppercase tracking-wider">
+                Payment Method
+              </th>
+
               <th className="text-left px-6 py-4 text-xs font-bold text-gray-600 uppercase tracking-wider">
                 Amount
               </th>
@@ -163,7 +164,9 @@ export default function TransactionsTable({
                     </div>
                   </div>
                 </td>
-
+                <td className="px-6 py-4">
+                  <TypeBadge type={transaction.type} />
+                </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     <div className="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center">
@@ -173,10 +176,6 @@ export default function TransactionsTable({
                       {transaction.paymentMethod}
                     </span>
                   </div>
-                </td>
-
-                <td className="px-6 py-4">
-                  <TypeBadge type={transaction.type} />
                 </td>
 
                 <td className="px-6 py-4">

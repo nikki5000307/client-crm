@@ -12,7 +12,9 @@ import {
   ChartCandlestickIcon,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import QuarterlySpectrumChart from "../../components/widgets/QuarterlySpectrumChart";
+import { useNavigate } from "react-router-dom";
+
+import ForexCryptoChart from "../../components/widgets/ForexCryptoChart";
 
 interface Trade {
   account: string;
@@ -80,9 +82,10 @@ const tradeData: Trade[] = [
 ];
 
 export default function TradingContest() {
+  const navigate = useNavigate();
   const [updatedTime, setUpdatedTime] = useState(new Date());
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<"All" | "Open" | "Closed">("All");
+  const [tab, setTab] = useState<"All" | "Open" | "Closed">("Open");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // filters
@@ -144,7 +147,17 @@ export default function TradingContest() {
   const totalTrades = tradeData.length;
   const profitableTrades = tradeData.filter((trade) => trade.pnl > 0).length;
   const lossTrades = tradeData.filter((trade) => trade.pnl < 0).length;
+  const profitablePercent = totalTrades
+    ? (profitableTrades / totalTrades) * 100
+    : 0;
+  const lossPercent = totalTrades ? (lossTrades / totalTrades) * 100 : 0;
+
   const totalPnl = tradeData.reduce((sum, trade) => sum + trade.pnl, 0);
+  const totalInvested = tradeData.reduce(
+    (sum, trade) => sum + trade.openPrice * trade.volume,
+    0
+  );
+  const totalPnlPercent = totalInvested ? (totalPnl / totalInvested) * 100 : 0;
 
   // Pagination
   const itemsPerPage = 10;
@@ -166,7 +179,14 @@ export default function TradingContest() {
     },
     {
       label: "Profitable",
-      value: profitableTrades.toString(),
+      value: (
+        <>
+          {profitableTrades}
+          <span className="ml-2 text-xs font-normal text-green-600">
+            ({profitablePercent.toFixed(2)}%)
+          </span>
+        </>
+      ),
       icon: TrendingUp,
       color: "from-green-600 to-green-700",
       bgColor: "bg-gradient-to-tl from-yellow-100 to-green-500",
@@ -174,7 +194,14 @@ export default function TradingContest() {
     },
     {
       label: "Loss Trades",
-      value: lossTrades.toString(),
+      value: (
+        <>
+          {lossTrades}
+          <span className="ml-2 text-xs font-normal text-red-600">
+            ({lossPercent.toFixed(2)}%)
+          </span>
+        </>
+      ),
       icon: TrendingDown,
       color: "from-red-600 to-red-700",
       bgColor: "bg-gradient-to-tl from-red-400 to-pink-300",
@@ -182,7 +209,18 @@ export default function TradingContest() {
     },
     {
       label: "Total P&L",
-      value: `$${totalPnl.toFixed(2)}`,
+      value: (
+        <>
+          ${totalPnl.toFixed(2)}
+          <span
+            className={`ml-2 text-xs font-normal ${
+              totalPnl >= 0 ? "text-green-600" : "text-red-600"
+            }`}
+          >
+            ({totalPnlPercent.toFixed(2)}%)
+          </span>
+        </>
+      ),
       icon: DollarSign,
       color:
         totalPnl >= 0
@@ -196,6 +234,23 @@ export default function TradingContest() {
     },
   ];
 
+  const headers = [
+    "Account",
+    "Symbol",
+    "Type",
+    "Open Time",
+    "Open Price",
+    "Close Time",
+    "Close Price",
+    "Volume",
+    "P&L",
+    "Status",
+  ];
+
+  const displayedHeaders =
+    tab === "Open"
+      ? headers.filter((h) => h !== "Close Time" && h !== "Close Price")
+      : headers;
   return (
     <div className="min-h-screen bg-white p-6">
       <motion.div
@@ -216,7 +271,7 @@ export default function TradingContest() {
               <ChartCandlestickIcon className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-4xl text-white font-bold gap-2 ">
-              Trading Contest
+              Trading Stats
             </h1>
             <p className="text-lg text-white opacity-90 mt-4">
               View and monitor all your account trades in real-time.
@@ -257,11 +312,6 @@ export default function TradingContest() {
             );
           })}
         </motion.div>
-
-        {/* Quarterly Spectrum Chart */}
-        <div className="bg-white rounded-2xl shadow-2xl p-6 mb-6">
-          <QuarterlySpectrumChart />
-        </div>
 
         {/* Main Table Section */}
         <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
@@ -367,11 +417,10 @@ export default function TradingContest() {
               </div>
             </div>
           </div>
-
           {/* Tabs */}
           <div className="px-6 pt-6 pb-4">
             <div className="flex gap-2">
-              {(["All", "Open", "Closed"] as const).map((t) => (
+              {(["Open", "Closed"] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
@@ -381,37 +430,33 @@ export default function TradingContest() {
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
                 >
-                  {t} Trades (
-                  {
-                    tradeData.filter((tr) => t === "All" || tr.status === t)
-                      .length
-                  }
+                  {t} Trades ({tradeData.filter((tr) => tr.status === t).length}
                   )
                 </button>
               ))}
             </div>
           </div>
 
+          {/* Button to go to chart */}
+          {/*  <div className="flex justify-end mb-6">
+           
+            <button
+              onClick={() => navigate("/forex-chart")}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+            >
+              Go to Forex Chart
+            </button>
+          </div>*/}
+
           {/* Table */}
           <div className="p-8 overflow-x-auto">
-            <table className="min-w-80 ">
+            <table className="min-w-100">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
                 <tr>
-                  {[
-                    "Account",
-                    "Symbol",
-                    "Type",
-                    "Open Time",
-                    "Open Price",
-                    "Close Time",
-                    "Close Price",
-                    "Volume",
-                    "P&L",
-                    "Status",
-                  ].map((head) => (
+                  {displayedHeaders.map((head) => (
                     <th
                       key={head}
-                      className="px-7 py-5 text-left text-sm font-bold text-gray-700 uppercase tracking-wider"
+                      className="w-40 p-6 text-left text-sm font-bold text-gray-700 uppercase tracking-wider"
                     >
                       {head}
                     </th>
@@ -444,14 +489,21 @@ export default function TradingContest() {
                     <td className="px-6 py-4 whitespace-nowrap font-semibold">
                       ${trade.openPrice.toLocaleString()}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-gray-600">
-                      {trade.closeTime || "-"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap font-semibold">
-                      {trade.closePrice
-                        ? `$${trade.closePrice.toLocaleString()}`
-                        : "-"}
-                    </td>
+
+                    {/* Conditionally render Close Time and Close Price columns */}
+                    {tab !== "Open" && (
+                      <>
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-600">
+                          {trade.closeTime || "-"}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap font-semibold">
+                          {trade.closePrice
+                            ? `$${trade.closePrice.toLocaleString()}`
+                            : "-"}
+                        </td>
+                      </>
+                    )}
+
                     <td className="px-6 py-4 whitespace-nowrap">
                       {trade.volume}
                     </td>
@@ -482,7 +534,6 @@ export default function TradingContest() {
               </tbody>
             </table>
           </div>
-
           {/* Pagination */}
           <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
             <div className="flex justify-between items-center flex-wrap gap-4">
@@ -527,6 +578,10 @@ export default function TradingContest() {
               </div>
             </div>
           </div>
+        </div>
+        {/* Quarterly Spectrum Chart */}
+        <div className="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+          <ForexCryptoChart />
         </div>
       </motion.div>
     </div>

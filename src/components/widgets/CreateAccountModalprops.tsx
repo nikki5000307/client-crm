@@ -221,14 +221,21 @@ export default function CreateAccountModal({
 
                 <div className="grid grid-cols-1 gap-8">
                   <div className="space-y-3">
-                    <label className=" text-sm font-semibold text-gray-800 flex items-center gap-2">
+                    <label className="text-sm font-semibold text-gray-800 flex items-center gap-2">
                       <span className="text-lg">⚡</span>
                       Leverage Ratio
                     </label>
-                    <select className="w-full rounded-2xl border-2 border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 text-gray-800 px-4 py-4 focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-400 transition-all shadow-inner">
-                      <option>100:1</option>
-                      <option>200:1</option>
-                      <option>500:1</option>
+
+                    <select className="w-full rounded-xl border border-gray-300 bg-gradient-to-r from-gray-50 to-gray-100 text-gray-800 px-4 py-3 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all duration-200 cursor-pointer">
+                      <option className="bg-white text-gray-800 py-2 hover:bg-indigo-50">
+                        100:1
+                      </option>
+                      <option className="bg-white text-gray-800 py-2 hover:bg-indigo-50">
+                        200:1
+                      </option>
+                      <option className="bg-white text-gray-800 py-2 hover:bg-indigo-50">
+                        500:1
+                      </option>
                     </select>
                   </div>
 
